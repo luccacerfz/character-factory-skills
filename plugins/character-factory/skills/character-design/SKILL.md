@@ -494,3 +494,16 @@ asset is born from it:
   target's axis (at 0.07 m they went through the skull).
 - Size on the phone: a 0.75 m cage on a 0.70 m target (tips just above the skull, ring < half the distance between
   neighbours); rain shards of 0.48 m (0.18–0.30 m gave 8–13 px and vanished).
+
+## 5d. A bomb unit (the bomber): what the design asks of the animation
+
+- An asymmetric marker on one EAR: leave the RIGHT view empty in the multiview (a mirrored left profile would put the notch on both).
+- Hands that never hold anything (he hugs the pot): a thumb under the palm is acceptable — write in the brief that there's no grip.
+- Giant hands (0.231 m, as long as the forearm) cross in every gesture near the centre: the brief already says "wrists apart"
+  (2–7 cm outward in the keys; clips §7d).
+- An OPEN mouth with the tongue showing = the tongue needs its own bone (the rig, not only the jaw) — without it it's a rigid plate.
+- Bomb, harness, loincloth and goggles = separate generations (Tripo H3.1 single image → Remesh Smart P1 → Smart UV → 4K without
+  lighting); the whole character cost ~520 credits.
+- **Skin locked to the palette**: Tripo's median came out (133, 127, 126) for #6E6A66. Scale only the grey texels (a soft mask by
+  saturation/value, 83 % of the texels) to (109, 105, 101) BEFORE the paint pass (`basecolor_toned.png`; the original untouched).
+  The paint pass's key light turns PER PIECE so it lands top-front in the scene (pot hung rotated 180°, goggles at 35°).

@@ -505,6 +505,38 @@ The request it came from: "this attack VFX has to be more fluid… the attack an
   `sharedMaterials` — a mesh of one submesh is drawn again — with the colour in a `MaterialPropertyBlock`, the same
   trick as `CFStunFx`'s rim), a smaller, shorter bubble. Record it (skill `character-show` §9e) before trusting it.
 
+## 2l. A unit CONSUMED by its own attack, and the siege (the bomber)
+
+- **Contract**: `CFMelee.hostConsumed` — the `hit` event only freezes (hit-stop); damage comes ONLY from `CFExplosion.Exploded`
+  (8 per blast; before, `hit` added 1). `respawnClip` "deploy" with `Animator.Play(clip, 0, 0)` + `Update(0)` (no 2 frames of idle
+  in the blend), `respawnDrop` 1.5 m / `respawnDropTime` 1/3 s (the `deployLand` fall). Debris and smoke are gone by the
+  second-to-last frame (clips §7d): the unit holds the last frame until it respawns.
+- **`CFExplosion.toSurface`** (opt-in): the radius reaches the target's WALL at the blast height, measured on the posed mesh
+  (`BakeMesh(m, false)`, one reused mesh, pre-filtered by bounds). Centre to centre, 1.6 m never reached a 3 m tower with the
+  bomber leaning on it; the skinned renderer's bounds said 4.6 m for 2.6–3.4.
+- **Skid (`skid`)**: `anim/<clip>.clip.json → engine.skid_until` → `to_unity` `clips[].skid` (s) → `CFCharacter.skidClips /
+  skidTimes`. From the gait nothing is pinned (the authored skid IS the slide). From STANDING, `CFCharacter.Play` enters the clip
+  after the skid (`CrossFadeInFixedTime`) and PINS the support foot through the blend, with the support taken BEFORE the first
+  blend frame (that frame alone moved the feet 4 cm): idle → attack 23.5 → 15.7 cm. Without the pin, entering at f7 threw the
+  feet 19.5 cm forward (47 cm measured).
+- **`MeasureTransitions` with these units**: (1) a skid clip does NOT choose the leave window — with it the best phase already
+  slid 20 cm, the threshold became 39 and every phase "passed": window 0/0, no warning, and the "waits for the leave window"
+  rows disappeared; (2) the "standing" row of a CONSUMED clip stops at the `CFExplosion` event (collapsed bones "slid" 22 cm);
+  (3) `PlayFromGait` rows (the `strikeFromRun` path). An empty window (`leaveFrom == leaveTo`) after a change = investigate before
+  accepting. To find the culprit, replay the measurement step by step in a `codefile` (feet, unit, Animator state per step)
+  instead of touching the clip.
+- **Siege** (`BuildSiege`, `Assets/Scenes/<NAME>_Siege.unity`, a 16 hp tower; skill `character-show` §11): range is measured at
+  `hit`, when the pot is already gone → `attackStands` measured by hand (2.22 / 2.80 m). If how far the attack travels changes,
+  change the stand (dive +31 cm → 3.11 m). `CFSceneRec` records the track with the feet AND the hips (x y z), to read the body,
+  not only the unit.
+- **Crossed-card smoke seen edge-on = dark streaks** in the game camera: shader `CharacterFactory/FxSmokeFacing`
+  (alpha × smoothstep(|N·V| / 0.45); of three crossed cards one is always at |N·V| ≥ 0.577: the cloud stays, the streaks go),
+  opt-in per character `landmarks.engine.smoke_facing` → `to_unity` `facing` → importer (built-in pipeline).
+- **What only the engine showed**: harness faces INSIDE OUT (Blender draws both sides; Unity showed the inside — check the
+  normals of every generated garment); matte without a roughness map = smoothness 0.5 in Unity (`cf_matte_flat` → a flat 4×4
+  map); gib caps fan-triangulated by the exporter (`triangulate_ngons`); a LOD1 shard 1.5 cm inside the floor (`hull_lods`);
+  `vertex_group_limit_total` doing nothing on a hidden LOD1 (check `over_4` in the export report).
+
 ## 3. What the engine doesn't fix
 
 A trigger on the wrong foot still drags 23–30 cm without a transition clip: that is a declared limit, not an importer

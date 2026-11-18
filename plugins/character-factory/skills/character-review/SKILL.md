@@ -194,3 +194,24 @@ New tools and documentation can be written in parallel.
   round 5 sentences changed (rounded spring steps, a frame range, a count of frames over the threshold).
 - The user approved halfway through the reading: stop the critics (no invented score), record it in
   `state.json → approved` with their words and the last measured score.
+
+## 5. What the bomber taught (rounds 1–4, a unit that consumes itself)
+
+- **A blind read that leaks the key**: 1:1 tiles keep the SIZE, and the `_sum` / README height table gave the answer away.
+  `cf/game_read_compose.py --blind-norm 90` (every silhouette at the same height, ±10 % by seed) and the heights in a separate
+  file (`_sum_r<N>_after_blind.py`), read after the blind read.
+- **A ground table for EVERY clip with an effect** (`blender/ground_table.py` on every frame → `<clip>_ground.json`): the main
+  attack had none and its flash went to −35 cm. Effect close-ups with `closeup.py --arg fx=true` (the default close-up excludes
+  fx and gibs: the match-spark close-up came out empty).
+- **An engine sheet that crops the unit is lost evidence**: the whole frame, or a crop that FOLLOWS the unit (×2 nearest); the
+  transition at game size at FULL rate (`CFSceneRec` every 1 over the run → attack window), not only the 10 fps mp4.
+- **A measurement that sees the consumed body**: after the explosion event the bones collapse — slide, probe and COM from that
+  frame on don't count. Cut at the event and say where.
+- **The contract of a consumed unit in the README**: who clears the debris, which event deals damage (`hit` or `explode`), the
+  card speed × the exported one, and the mass (rest volume × density, once — not per frame).
+- **`contact.things` only counts written to the RIG** (`cf_contact` was `{}`: hands, fingers and feet never probed for two
+  rounds). A garment weight group named like a region (the strap's `shoulder.R`) overwrote the region →
+  `contact.prefix_colliding_groups`. Hand × hand: a signed probe (clips §7d).
+- **"Slid X mm" comes with the height** of the point in both frames.
+- **A fix that makes something else worse goes in the README with both numbers** (round 4: the run's body rose 3.5 cm for the
+  ankle, and the run → idle / run → dive stops with a wait went from 9.9 / 5.5 to 11.4 / 8.1 cm on average).

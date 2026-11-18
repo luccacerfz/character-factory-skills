@@ -334,6 +334,22 @@ the piece is rebuilt from the GLB on every rebuild.
 - Open on v2: pose test with E 8/5, F 12/10, G 11/9 edges over 2.2× / > 15 mm (the close-ups show no tear; cause not
   isolated).
 
+## 4i. A mini with a bomb on its back: pendulum pot, straps, loincloth, goggles (the bomber)
+
+- **A back prop on its own pendulum bone** (`DEF-pot`, not connected, head at the harness): a `secondary.chains.pot` spring of 9°
+  (more than that hits the back); top lowered from 0.85 to 0.75 m because the ears sweep over it. The swell scales from the bone's
+  HEAD (clips §7d).
+- **Harness = `blender/strap.py`** (opt-in `landmarks.straps`): bands that wrap the body (pot → shoulder → chest → armpit → pot)
+  and the fuse tube on a 3-bone chain (30–42° spring); painted atlas, `cf_matte`. Check the NORMAL DIRECTION before export: the
+  1,568 inside-out faces only showed up in Unity.
+- **Rigid goggles** on a head bone (`garment.py` rigid, tilted −35°, y stretched 13 % more than x to wrap the skull).
+- **Loincloth with `garment.py`**: `toward DEF-spine 0.45` left the panel stuck to the spine — spine × thigh / shin 1–5 mm above
+  the attached-pair gates in several clips. Start with less `toward` (≈ 0.3) and measure all seven clips.
+- **Blink by scale** (`eye.L/R` scale 0.1 on the vertical axis, with the soot ring). Budget: 49 deforming bones (≤ 50).
+- `contact.things` and `contact.prefix_colliding_groups` only count written ON THE RIG (`cf_contact`): run `./rebuild_rig.sh`
+  after changing the landmarks.
+- Gates failed by design (ears: corridor 0.58, overhead 0.66): declared in the brief — he never raises an arm beside the head.
+
 ## 5. Look and measure — only then say it is clean
 
 1. `pose_test.py` (independent of the bind pose) and its shoulder close-ups. The eye sees LENGTH: read

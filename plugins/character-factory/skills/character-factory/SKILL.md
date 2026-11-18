@@ -18,7 +18,7 @@ viewport.
   read as a reference),
   `characters/ocaso/` + `characters/ossinho/` (cloaked necromancer who is NOT a humanoid + the skeleton he summons:
   planted staff, unit that rises from the ground, spell with a projectile) and `characters/toco/` (training dummy: a prop
-  that sways, dies by toppling over and respawns — not a character, no Rigify) and `characters/uivo/` (the first QUADRUPED: wolf, trimmed Rigify wolf rig, canter and dash timed to the user's video, gallop, pounce with a shake, sitting howl; `quad_build.sh`) and `characters/centelha/` (a short mage with a ONE-handed staff: living eyes on a single mesh, an AREA spell that falls from the sky and pins a pack from below, glass crystals, a Unity scene with two casts and edge cases; 15 rounds in a `/loop` until the user approved — `loop.json`; the original request is in `loop.json → user_request`, and this repo's `examples/centelha/PROMPT.md`).
+  that sways, dies by toppling over and respawns — not a character, no Rigify) and `characters/uivo/` (the first QUADRUPED: wolf, trimmed Rigify wolf rig, canter and dash timed to the user's video, gallop, pounce with a shake, sitting howl; `quad_build.sh`) and `characters/centelha/` (a short mage with a ONE-handed staff: living eyes on a single mesh, an AREA spell that falls from the sky and pins a pack from below, glass crystals, a Unity scene with two casts and edge cases; 15 rounds in a `/loop` until the user approved — `loop.json`; the original request is in `loop.json → user_request`, and this repo's `examples/centelha/PROMPT.md`). Also the bomber (a runt CONSUMED by its own attack: a pendulum bomb-pot on the back, a `strap.py` harness, a dressed loincloth and goggles, an attack that comes out of the run with a skid, a dive on a solved parabola, a death rocking on a barrel, an explosion with pieces and smoke that became an engine contract — `CFMelee.hostConsumed`, `skid_until`, the `<NAME>_Siege` scene; lessons in `docs/TECHNIQUES.md`, the bomber's rounds 2–4).
 
 ## The order, and the exit gate of each stage
 
@@ -109,6 +109,10 @@ at 1.30 s, 23 frames from apex to contact; FERRUGEM carries 103 effect bones).
   → 3 critics → weighted score → `ScheduleWakeup`. A new user request in the middle (crystals "cleaner", "more
   translucent") becomes a round of its own, recorded and shown to the next critics. Stop when the user approves, even
   below the score.
+- **Every iteration ends in Unity** (the user's request, 2026-11-18): export → import → `MeasureTransitions` → simulation scene
+  (`<NAME>_Siege` / `_Training` / `_Squad`) recorded by `CFSceneRec` into `review/unity_sim/`; the round's pack cites that recording.
+- **A user request mid-round that touches the RIG** (e.g. "the tongue has to move"): batch it with the other pending rig changes into
+  a single `rebuild_rig` + every clip, BEFORE the critics — the pack they read must be the new character.
 - When you close a stage, update `characters/<id>/state.json` (`updated`, what was done, the gate numbers, `next`).
   That is how a new session resumes the work.
 - A new lesson (something that took more than one attempt) goes into `docs/TECHNIQUES.md` with the **measured number**

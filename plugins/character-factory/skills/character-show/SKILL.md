@@ -381,3 +381,15 @@ before (if dirty) goes to a copy `<scene>_unsaved_<date>.unity` before `BuildHun
 - Unity: `CFSpellBuilder.BuildSpell("<HOST>", "<UNIT>", "x,z;...", stun, "seal,shackles", "shackles", 2, true)` builds
   the same scene. Engine rules (interruption, stopping on the foot, a cage per target, glass): skill `character-engine`
   §2g. The scene's pack: skill `character-review` §4.
+
+## 11. Siege: a unit that consumes itself against a structure (`<NAME>_Siege`, the bomber)
+
+`CFImporter.BuildSiege(hostDir)` → `Assets/Scenes/<HOST>_Siege.unity`: the unit drops in (deploy, 1.5 m in 1/3 s), runs 6 m,
+attacks alternating `attackCycle` (detonate / dive), is CONSUMED (`hostConsumed`) and respawns via deploy; the tower (16 hp, 8 per
+blast) falls and another rises; the round repeats.
+- Configure AFTER opening the scene, by script (`strikeFromRun`, `lead`, `gap`, per-attack `attackStands` measured by hand,
+  `CFExplosion.toSurface`) and save the scene.
+- Play with `Application.runInBackground = true`; `CFSceneRec.Start(dir, every, total, w, h)` → frames + `log.json` (events and the
+  per-frame track: position, state, clip, feet, pin, hips). Status until "done": `rounds`, `hits`, `kills`, tower state.
+- For the pack: an mp4 at every 3 and the transition window at every 1 (skill `character-review` §5).
+- Current limit: the tower doesn't attack — the unit's hit and death don't appear in the siege (say so in the pack).

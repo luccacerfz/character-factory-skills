@@ -791,6 +791,75 @@ clip):
   (chest −3.9 cm and forearm −1.7 cm into the floor with the full offset). A head that only goes DOWN disappears into
   the mane: neck forward and down (−28) with the head raised (+21).
 
+## 7d. A unit CONSUMED by its own attack (the bomber) — and what a top-heavy mini taught
+
+The bomber's `characters/<id>/anim/*.clip.json` are the example (7 clips: idle, run, attack = detonate, attack2 = dive, hit,
+death, deploy). The numbers below come from critic rounds 1–4 (`docs/TECHNIQUES.md`, the bomber's rounds 2 / 3 / 4).
+
+**Pose and loop**
+- **A peak above the hub is cut by the leg reach, silently.** A short-legged hub is almost straight (0.6 cm of slack): every
+  bounce keyed ABOVE it becomes flat (`leg_reach.drop_frames_cm` in the build log — 2.56 cm at f15). A mini's bounce is a DIP
+  that comes back (−1.6 / −3.5 cm). Read `drop_frames_cm` before assuming the curve is yours.
+- **A loop seam that never freezes**: sines whose period divides the loop (72 / 36 / 24) in dense, linear additive layers (same
+  value and slope at f1 = fN): the round-2 idle had 14 frames with hips, head and hands < 0.03 m/s; afterwards, 0. A "linear"
+  arrival key stops dead (0.49 → 0.06 m/s): the arrival key gets "out". A head sunk into the shoulders only nods UP (−1° touched
+  the strap at 6.5 mm); looking up = the EYES (`eyes.look` +20–22°) + an arch of the trunk.
+- **Hand × hand has no gate in `contact_probe`**: hands of 0.231 m (as long as the forearm) with wrists 10–11 cm from the centre
+  cross 14–30 mm while all seven clips read "clean". Vertex-to-vertex distance can't tell touching from passing through: measure
+  SIGNED (the face normal of the other hand), both ways; the fix was wrists 2–7.5 cm further out.
+- **An angle that wraps**: in `freehands.py` the palm-down rule via `atan2` clamped to ±80° spun the hand 161° in one frame →
+  `palm_down_unwrap` + `palm_down_step_deg` 20 (opt-in). Read the twist FRAME BY FRAME, not the clip's maximum.
+- **A key in CHEST space with the chest tilted**: "down" with the trunk at 44° is down AND back (the slap hand went onto its own
+  foot) — key "forward". A wrist 10 cm from the shoulder = an elbow that swings 89 mm in one frame: a wrist key OUTWARD halfway
+  (arm half extended) brought it to ≤ 25 mm.
+- **A per-clip spring override REPLACES** (the run's `secondary.chains` lost the fuse, ears and back flap):
+  `landmarks.secondary.merge_clip_chains` (opt-in) merges per chain; `clip.sh` warns `secondary WARNING ... dropped [...]`.
+
+**Weight**
+- **High load (a 45 kg pot ~40 cm above the hips)**: lean the TRUNK, not only the hips — hips +9 cm hit the leg reach; rolling
+  the trunk 8° took the COM from 7.9 to 11.0 cm. The sign is MEASURED (+8° moved the COM the wrong way).
+- **Run ankle beyond ~25°** = foot × shin 30 mm over 7–9 frames: hips +3.5 cm, feet 3 cm less far back and `heel_strike` 0 →
+  22 mm over 2 frames (gate 20).
+- `motion_table` mass = REST volume × density, computed ONCE: a pot that swells doesn't change the mass. Say so in the README.
+
+**An attack that comes out of the run (skid) and the dive**
+- **Entry skid**: the root travels 18.5 cm over f1–6 while the feet slide 19.5 cm. Declare `"engine": {"skid_until": 7}` in the
+  clip.json — in the engine, from STANDING the clip enters after the skid with the support foot pinned through the blend (skill
+  `character-engine` §2l). A brake that reads: trunk −5 to −10° behind vertical at 3–4, arms up/forward, dust at the heel. Release
+  without a "pop": COM steps 2.1 1.8 1.5 1.0 0.8 cm (round 3: 3.7 → 6.0). Feet that drag 3 cm in the tuck: lift them 1.8 cm (a
+  little hop).
+- **Dive**: `anim/dive_solve.py` puts the composite COM on a parabola (`_solve.target`: forward and up per frame, g), iterating
+  build → `motion_table` → solve (2–3 passes zero the error). A "missile" at 64 px = 1.0 m and 30 cm above the crouch over 9
+  flight frames, which needs g 2.2× real (a game lob, reads firm: write it in the recipe). Take off with the TOE on the ground on
+  the push frame (`foot_heel_ik.<s>` pitch 28° rolls over the tip; hips 13 cm forward): steps 5.5 → 10.6 → 11.2 cm/frame, no
+  "powered flight". The spin starts on the push (4°) and only speeds up as the tuck pays for it (12 → 17°/frame with knees to
+  chest; 8 → 23 without a tuck was failed). A VISIBLE somersault = root + trunk + chest: root increment = visible target −
+  Δtrunk − 0.6·Δchest, then re-apply the solve. A tucked foot POINTS (`foot_ik` pitch +30°; −30° gave foot × shin 32 mm).
+- **Swelling the bomb**: scale the pot bone from its HEAD (the harness), 1.0 → 1.3 over 7 frames; from the tail the pot grows
+  into the head (8.9 mm) and the ear (17.6 mm).
+
+**Death on a barrel**
+- **A seesaw on two rims**: `anim/roll_solve.py` (the point that touched at f−1 doesn't slide; `anim/contact_slip.py` measures)
+  is right frame by frame, but a turn that passes "lying flat" in the MIDDLE of a frame swaps the pivot (pot 10.3 cm in one
+  frame): land lying EXACTLY on the impact frame, a rock that dies out. 2–3 solve passes (max slip 3.0 mm).
+- **The half-period is the weight**: 3-frame rocks read as vibration; 9 / 7 / 6 with 6 → 3 → 1.5°. The final topple needs a
+  REASON (the fuse's last gasp at the end of the last rock), starts slow (0.3 0.6 1.2 cm) and is fastest ON the hand slap, then
+  stops; the hand freezes after `still`. "Slid X mm" only counts with the contact on the floor in BOTH frames (17.9 mm was the
+  barrel 7.8 mm in the air).
+
+**Effects of an explosion that consumes the unit** (`blender/fx.py`, all opt-in)
+- The gibs' `explode` hides the body AND spawns the pieces: use `pieces_delay` (they appear N frames later) and `pieces_lead`
+  (the first visible frame already apart, 14–23 cm) instead of moving `explode`.
+- A burst naming a point the BUILT effect doesn't have vanished silently: now `fx WARNING ... rebuild it` — a new point in the
+  landmarks needs `--arg 'rebuild=["smoke"]'` once and then `./fxkey.sh` on every clip.
+- A point on a bone that SPINS (pot 150° in the dive): `dir_world` (the point's direction is the world's) and `on_floor`
+  (z = 3 cm) took the smoke from −66.2 to −0.1 cm.
+- Crossed-card flash near the floor: `flash_floor_squash` 0.35 (squashes instead of lifting: −79 → −0.1 cm without moving the
+  explosion; `flash_above_floor` shifted it 66 cm). Burst mode `"flash"` (flash only: the pot heating up in the dive) and
+  `flash_follow` (the flash follows the point).
+- The last frame held by the engine freezes whatever is alive: `smoke_end_by: "clip"` + `pieces_out [41, 47]` (shards sink
+  2 cm and shrink) = a clean scorched floor on the held frame.
+
 ## 8. Show
 
 `blender/reel.py` assembles idle → walk ×3 → hit → attack → death; `blender/play.py --arg name=<NAME>

@@ -215,3 +215,46 @@ New tools and documentation can be written in parallel.
 - **"Slid X mm" comes with the height** of the point in both frames.
 - **A fix that makes something else worse goes in the README with both numbers** (round 4: the run's body rose 3.5 cm for the
   ankle, and the run → idle / run → dive stops with a wait went from 9.9 / 5.5 to 11.4 / 8.1 cm on average).
+
+## 6. What the footman taught (rounds 4–11 against a reference video; a 3-unit card)
+
+**Measurement traps**
+- **Blade visibility seen from behind.** Blender said 33–37 px and the engine showed 7–9 px. The causes came together: the hook
+  was armed BEFORE the take's recorder (frames 23 out of phase, rows from units already replaced); the blade's EXTENT was counted,
+  not its CONTIGUOUS run; another take was measured; and a critic mistook another unit's sword for his. Rule: gate on ENGINE frames,
+  with the HP bar, the flash and the target as occluders — two renders (the weapon `ShadowsOnly` in the second), and the
+  difference is the visible blade. Arm the hook INSIDE the take, filter by the unit's id, count the contiguous run from the guard,
+  measure the strip's own take, and confirm from the track who owns each line. With the harness fixed: 25.7–28.7 px.
+- **The gate's window is one stride of OUR unit.** The march gate "passed" at a lateral 6.1–6.4 px because the window was one stride
+  of the REFERENCE (31 frames); ours is 46 at 60 fps, so only ~60 % of the sway got in. The true value was 10.2–10.4 px. Use
+  interior frames only.
+- **The tracker's box in the right place.** A first pass gave a false 10 px: the tracker's head point did not land on the units at
+  the matched camera, and the boxes sat on the grass. Place the boxes BY HAND on the unit, check them on every take, and measure the
+  normaliser on the same take.
+- **A slide count that does not miss rows.** Planted-only or toe-height-only gates missed landing rows and toe-off rows. Gate on the
+  clip's OWN contact frames, count the toe-off rows and test both rows' heights: `stance_clip` 2 → 0 of 124. OPEN: a landing-row
+  gate.
+- **A README that does not match the critics.** Paraphrased gates, a confounded A/B (one change moved the strike 12 frames) and
+  different thresholds. Quote the critic's gate VERBATIM and compute exactly that; one variable per A/B; the same slice frames every
+  round; state the noise (the flash star's random rotation gives ~8 %).
+- **Columns that do not measure what they seem to.**
+  - Both LODs "visible": Unity's `isVisible` is true for ANY camera, and the scene view counts. Log the LOD per unit.
+  - A trail span counted when the trail was not even drawn: the recorder started under another camera. Place the game camera before
+    the recorder and gate visibility with a render.
+  - The table and play mode disagree: the table steps only `PinStep`. Confirm the table's rows in play mode; the recorder's rows are
+    30 Hz.
+
+**The reference-video method** (the video is a RULER, never a generator's input: skill `character-factory`)
+- **What to measure from the recording**: a 60 fps phone capture; a camera pitch of 63–68° from the ellipse ratio of round bases
+  (minor / major = sin pitch); the body ~95 px native, 28 px at 360 wide against our 64 px standard, so judge at both scales. The
+  reference measured: stride 0.52 s, 67 px/s, bob 10.4–16.7 px, lateral 2.1–2.3 px, squad offset 25 %; a 2×2 formation; a smear 3–4
+  frames before contact, a flash ~1 body wide for ~0.2 s, a hold ≥ 10 frames; on the deploy, burst → formation in 0.6–0.8 s.
+- **Matched camera + strips**: a squad of 3 under battle rules, 60 fps, pitch 65° / FOV 32.3 at 12.1 m (the FOV came from a
+  colour-mask calibration: body px = the reference's); a per-unit `track.csv` + `events.txt`; strips with the reference's row over
+  ours at the SAME px and the contact on the same tile; a late first contact is passed explicitly. Judge each beat (march, attack +
+  impact, hit, deploy, death, squad) against its strip.
+- **March tracker**: a grey NCC template on the helm + pauldrons, a ±40 px search, a sub-pixel parabola, the template refreshed
+  every 20 frames, the residual after a moving average, peak-to-peak from the 3–97 percentiles and an FFT for the frequency; the
+  window and box rules above apply.
+- **Flash curve**: a 150 px box centred on the contact tile's hot delta; the delta against the pre-contact tile; hot = luma > 235;
+  gold = hue 17–32, s ≥ 90, v ≥ 170; orange = hue 5–17, s ≥ 130, v ≥ 170. Validated by reproducing the critic's numbers within ~1 %.

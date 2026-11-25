@@ -393,3 +393,32 @@ blast) falls and another rises; the round repeats.
   per-frame track: position, state, clip, feet, pin, hips). Status until "done": `rounds`, `hits`, `kills`, tower state.
 - For the pack: an mp4 at every 3 and the transition window at every 1 (skill `character-review` §5).
 - Current limit: the tower doesn't attack — the unit's hit and death don't appear in the siege (say so in the pack).
+
+## 12. The squad: a card of 3 copies of the same unit (the footman ×3, `CFBattle.crowdHold`)
+
+The rules are opt-in in `characters/<id>/engine.json` (skill `character-engine` §2m). Each one changes gameplay, so it goes into
+the round's GAMEPLAY CHANGES block (skill `character-factory`).
+- **Without rules the squad piles up.** In the first take the 3 copies arrived 14 cm apart, skated under their own push, took
+  1-frame re-approach walks and attacked on the stop's 1st frame. `crowdHold`: slots on the reach ring (±50°), each copy holds its
+  ground, re-approaches only past 0.35 m and strikes only after the stop clip's ready frame; slots are assigned in side order.
+  Planted slides 117/46/57 → 4/4/2 → 0/0/2 of 449; the minimum distance while walking 0.354 → 0.723 m.
+- **Turning a walker swings the root about the planted boot.** The walk pin carries the body on an ARC: copies at 1.3 m/s on a
+  0.52 m/s march. Cap the turn rate by the root speed it causes: `walkTurnCap` 80°/s, `walkTurnSwing` 0.2 and `SquareUp` ≤ 70°/s on
+  the stop's re-place step (144°/s lurched 0.84 m/s). Peak 0.85 → 0.65 m/s; one-frame speed steps 11 → 2. REVERTED: a boot pivot at
+  the round's start (it swung the root at 1.84 m/s).
+- **The side copies arrive 42–44° off their strike heading.** At `hopTurnDeg` 30 they twisted on two planted boots (6.5–7.7 cm a
+  stance). `hopTurnDeg` 45: strike, and let the attack's hop turn him; 0 stances above 2 cm.
+- **Unison and lockstep.** The strikes went off together and the copies marched in step (the walk copy entered at f13, the walk_b
+  copy at f3). Spread the strikes (no two starts within 0.15 s, + 0–0.16 s of jitter); `formationMarch` 1.6 (one block until 1.6 m
+  short of the ring); start delays a quarter cycle apart; ALL copies enter the walk at the same phase; gate neighbours at 0.2–0.3 of
+  the cycle. Smallest gap between strikes 0 → 5–6 rows; offsets 0.26 / 0.48 / 0.26.
+- **A squad's deploy = one group beat** (`deployGroup`): one burst at the squad's centre (a ~1.4 m disc over 0.16 s + a 0.55 s
+  ring), fired by the first copy to land. The dark disc only read on `Sprites/Default` (engine §2m). The reference re-forms in
+  0.6–0.8 s.
+- **3D clearance between copies, not screen positions.** The copies' blades went into each other, and a clearance judged from
+  screen positions was wrong: the 3D overlap shows only in some start orders and row pairs. Gate: the weapon segment against each
+  mate's capsule (y 0.15–1.05 m, r 0.22) ≥ 5 cm, on EVERY row pair, in both start orders, the shield too. Round 10: 106 frames
+  within 0.20 m → round 11: minimum 18.7 cm.
+- OPEN: the side copies surge and then stop dead on arrival (the slot correction runs on one-boot frames). Correct the slot while
+  both boots are down, or ease it; never move the root on a one-boot frame and then stop dead. Also open: the wind-up goes through a
+  mate that is still walking (hold the wind-up while a mate is in the back arc).

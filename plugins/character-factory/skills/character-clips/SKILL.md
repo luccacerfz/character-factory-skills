@@ -860,6 +860,77 @@ death, deploy). The numbers below come from critic rounds 1–4 (`docs/TECHNIQUE
 - The last frame held by the engine freezes whatever is alive: `smoke_end_by: "clip"` + `pieces_out [41, 47]` (shards sink
   2 cm and shrink) = a clean scorched floor on the held frame.
 
+## 7e. Lessons from the footman (sword and shield, a 3-unit card): aim in the world, simulate the exits, a squad's march
+
+The footman's `characters/<id>/anim/*.clip.json` are the example: idle, walk + walk_b (a pack variation), run, attack, hit, death,
+deploy, victory, and the generated stops `stop_r` / `stop_l` (+ `_b`) / `run_stop` / `run_stop_l`. The numbers come from critic
+rounds 4–11 (round 11 = 8.975), judged against a game reference video (skill `character-review` §6). What was REVERTED and what is
+still OPEN is marked: that is a lesson too.
+
+**The weapon seen from behind (game camera at ~65°)**
+- **Aim keys live in CHEST space; the read lives in the WORLD.** The chest turns ~50° in the wind-up, and a blade that looked
+  "back and up" lay along the camera's view ray: 8–15 px on f7–10. Fit the keys to WORLD headings (f8–9 −110° at 41° elevation,
+  f10 −95°, f11 −70°, f12 −39°): it became a broad crescent (the cost: a 97° wrist bend, 82° flex). A swing plane that CONTAINS
+  the view ray reads edge-on from a 65° camera: after the refit, measure the px again at the game camera. REVERTED: a vertical
+  chop outboard gave an edge-on band.
+- **A hold turned too far breaks every exit.** With the blade past ~−40° of world heading, the upper-arm twist and the elbow's gap
+  to the guard reach 92–97°, and the per-bone blend goes the long way: 135–147° in one frame. Move the HAND out (world x −0.04 →
+  −0.13 m on f14–17, held to f21) and keep the heading ≥ 10° away from that cliff, never coming back (non-increasing). REVERTED: a
+  follow-through across to his left drove the blade 37 mm into the shield, where it was hidden from behind.
+- **Simulate EVERY exit before export.** Blend the end of the clip with the start of every clip that can follow it (idle, walk, run,
+  attack, hit, death) over the blend's length and measure the weapon's step per frame; gate ≤ ~30° a frame. Round 11, exit steps
+  in mm/frame: hit 8.7–12.2, death 4.1–5.4, idle 1.3–2.8, walk 6.6, run 9.8, attack 9.9.
+- **Carry the run LOW, not flat at the shoulder.** The blade flat at shoulder height (heading −85..−90°) flipped on EVERY exit:
+  idle → run swept 315° in 6 frames, because the engine's `gripLock` holds the blade on the fist and the per-bone blend went the
+  long way (forearm 134°, upper-arm roll ~120°). REVERTED to a low carry: the hand at the hip (0.32–0.43 m), the blade near level
+  out to his right (heading −67..−78°, elevation −8..+5°), the tip ≥ 10 cm off the ground. Max step per frame, flat → low: idle →
+  run 108 → 12.5, run → attack 158 → 16.4, run → hit 89 → 22.8, run → death 107 → 13.5; in Unity the heading went from 48 → 174 →
+  −5 to 48 → 22, monotonic. A keyed pump above 8° overshoots through the drag spring: a constant aim + an 8° key.
+- **The hold reads ~7 frames later than the reference's sword.** The hold is a RECOIL: the tip at 14.7 m/s, then 0.21 m straight
+  back on f14. OPEN: carry the blade 1 frame ALONG the cut (f14 ≤ 8 cm back), then draw it back; gate a contiguous blade ≥ 20 px at
+  64 px from f14.
+
+**Trail (smear)**
+- The reference's lasts 3–4 frames before contact; ours had ~8 at 60 fps (f10/f11–14 + the hit-stop duplicate). Emit `fx.trail`
+  on attack f12–13 only and cut the hold and close keys to match; inner 0.42 → 0.27, outer 15 % past the tip, fill 0.55, alpha
+  blend (`blender/fx.py`). Round 11: the trail sits on f12–13 + the hit-stop duplicate and is gone on the next frame.
+
+**The march (a squad's walk)**
+- **Energy on the right axis**: the march rocked side to side (lateral 14.9–17.3 px against 2.9–4.1 px up). Move the energy
+  fore-aft and vertical: round 10 sway 0.018/0.016, roll 1.5/2.0, bob 0.036/0.038, surge 0.027, dip 2.6, chest roll 3/3.5;
+  round 11 sway 0.004, roll 0.5, `feet_in_R` 0.045, centre 0.02. Lateral 10.1–10.8 → 5.3–5.7 px, up 9.0 (reference 2.1–2.3 /
+  10.4–16.7).
+- **A change in the gait layer carries into the generated stops.** Narrowing the LEFT foot broke `stop_l` (the lead boot re-placed
+  at −21.5 cm): REVERTED, narrow only the right foot. Cutting the sway left the stops' COM off the planted boot (4.7–5.7 → 6.7–8.0
+  cm). After ANY gait change, regenerate the stops and check the COM margin.
+- **Stops generated from the gait's phases** (`cf/stop_clip.py`, `blender/floor.py`, `./clip.sh`): `stop_r` / `stop_l` /
+  `run_stop` / `run_stop_l` with `floor_lock`, the step ending one frame before touchdown. The guard stance sat ~18.7 cm off the
+  walk's f16 stance: walk → idle 3.2/4.5 → 1.2/1.8 cm; the `run_stop_l` wait 0.45 → 0.20 s. A strike at the ready frame (f12)
+  cross-faded over the re-place step (f13–17) skated 119 + 76 mm: `busy_lead` 2 opens "busy" before the re-place ([13,17] →
+  [11,17]) → 0 mm. GAMEPLAY CHANGE: a wait of ≤ +0.2 s.
+- **The march's first step skims or pops**: the walk stance is narrower than the idle's (right foot 9 cm in, trunk 4 cm). OPEN: a
+  walk start that lifts THAT boot first, or pin the toe-roll boot on f3–5 of the first cycle and end the idle → walk ramp at 0.52,
+  not 0.63 m/s; gate: first-cycle toe within 20 mm of the steady cycle (today 17–26 mm a row against 12.6; the released pin pops
+  29.8–31.1 mm in one frame).
+- **The march's tempo comes from the reference** (round 12a, the user's decision, NOT GRADED yet): the reference's stride is
+  0.52 s at 67 px/s, ours 55.7 px/s at 0.5236 m/s → `cf/retime_clip.py` walk 23 → 16 frames at 0.630 m/s; re-enter the stops at
+  the same PHASE and re-size `pinCarrySeconds` by the speed (0.36 at 0.5236 → 0.30 at 0.63).
+
+**The squad (3 copies of the same unit)**
+- **The carry must fit the slot AND still read.** With the carry's lateral reach (0.53–0.70 m) as wide as the slot (0.58–0.62 m),
+  the carried sword went into the lead copy (round 10). The slot fix tipped walk_b's blade back and the march lost its swords
+  (round 11: read 26 → 10–13 px, a principles "major"). Rule: blade end ≤ 0.40 m to the side, walk_b at 85–95° elevation with the
+  tip 10–15° out; vary walk_b by helm roll, swagger and pump, NEVER by blade direction; gate ≥ 15 px at 64 px on EVERY copy and
+  row, plus the 3D clearance of skill `character-show` §12.
+
+**Deploy and hit**
+- **Deploy**: torso keys pushed past the leg reach (hips 7 cm up) were flattened, and 88 % of the give fell in one frame (round 7).
+  Keep the torso under the reach; give over 5 decelerating frames (hips 347/322/306/294/286/284 mm); return to the guard
+  monotonically (heading 79 → −14 → 72 became −7 → −40); grip 20.8 → 17.4 mm.
+- **The hit's step home was weightless**: the pelvis crossed before the boot landed. Step 2 frames later (lift 21, land 23) and move
+  the events with the steps (a retime leaves stale events). Pelvis f16–18 1.57/2.56/2.29 → 0.35/0.69/1.51 m/s; side shift 10.3 →
+  7.8 cm. GAMEPLAY: a hit unit acts ~0.03 s later (`hitReady` 0.83, skill `character-engine` §2m).
+
 ## 8. Show
 
 `blender/reel.py` assembles idle → walk ×3 → hit → attack → death; `blender/play.py --arg name=<NAME>

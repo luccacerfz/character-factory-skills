@@ -350,6 +350,23 @@ the piece is rebuilt from the GLB on every rebuild.
   after changing the landmarks.
 - Gates failed by design (ears: corridor 0.58, overhead 0.66): declared in the brief — he never raises an arm beside the head.
 
+## 4m. Lessons from the footman: a hard cuff on the forearm, twist by frame range, a deep elbow bend
+
+- **Forearm and cuff pinch** (the chop and the hold; a dark hollow in the cuff in the round-9 close-ups): the hard-edged cuff rides
+  the forearm without twist and takes the roll. Raising the `MCH-forearm_tweak` share does NOT help: 0.5 → 0.6 / 0.7 / 0.8 gave a
+  share of 0.41 / 0.52 / 0.64, slices 0.64 → 0.61 → 0.59 and a wrist minimum of 0.23, unchanged (REVERTED; measured with
+  `blender/twist_split.py` and `blender/pinch_probe.py`). The fix is in the WEIGHTS and is still OPEN: the cuff ring rows take 0.3
+  from `DEF-hand.R`, or cap the inner face; gate slices ≥ 0.35 at u = +0.09 / +0.18 (round 11, the cuff ring at u = +0.18 on f18:
+  0.08).
+- **`twist_free` by frame RANGE, not on the whole clip.** 55 → 25 on the whole clip cut the hold's residual (f12–22 41–42.5 →
+  18.4–32.2°) but made the wind-up worse (f6–10 17.2–28.0 → 41.3–45.6°; the cuff slices on f10 0.22 / 0.18), and it was the tech
+  critic who found it. Key 55 on f1–11 and 25 on f12–24, and gate the residual ≤ 32° on f1–36, not only on the edited frames. OPEN.
+- **A deep elbow bend without a corrective collapses** (open since round 6; in round 11 the upright walk carry pinched the inner
+  elbow, and the generated stops inherit it). Round 8 f13: mean slice 0.85 → 0.90, but the minimum at u = −3 cm 0.37 → 0.29;
+  round 11 walk: u = −0.015 min 0.25 → 0.08, u = 0 0.36 → 0.19, `stop_r` 0.09. A carry change that adds elbow flex needs a
+  corrective (a flex-driven shape key, a half-rotation `DEF-elbow` helper or a volume bone at 0.3), or open the elbow 10–15°; gate
+  u = −0.015 ≥ 0.25 and u = 0 ≥ 0.35. OPEN.
+
 ## 5. Look and measure — only then say it is clean
 
 1. `pose_test.py` (independent of the bind pose) and its shoulder close-ups. The eye sees LENGTH: read

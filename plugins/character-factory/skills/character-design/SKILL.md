@@ -507,3 +507,21 @@ asset is born from it:
 - **Skin locked to the palette**: Tripo's median came out (133, 127, 126) for #6E6A66. Scale only the grey texels (a soft mask by
   saturation/value, 83 % of the texels) to (109, 105, 101) BEFORE the paint pass (`basecolor_toned.png`; the original untouched).
   The paint pass's key light turns PER PIECE so it lands top-front in the scene (pot hung rotated 180°, goggles at 35°).
+
+## 5f. Lessons from the footman: the painted toy look, and the HP bar as part of the silhouette
+
+- **"Painted like the video", no clay.** On Standard the footman read as flat white plaster. The opt-in look `toy`
+  (`landmarks.engine.toy`) puts three pieces together:
+  - a mask made from the albedo's OWN colour groups (`characters/<id>/model/tex/toy/make_mask.py`: R = polished metal on the
+    light plates and the gold, G = satin on the blue; leather, plume and glove stay matte);
+  - a painted matcap drawn from numbers (`make_matcap.py`, no photo, no generator);
+  - the `CharacterFactory/Toy` shader (`CFToy.shader`, skill `character-engine` §2m).
+
+  The albedo is not blurred or recoloured, and the off switch = remove `engine.toy`. Measure the plates' luminance AT THE
+  reference's scale (p50 / p95 / near-white share): reference 53 / 85 / ~7 %, Standard 80 / 93 / 2.8 %, Toy 68 / 95 / 5.5 %. Over a
+  walk at game size: near-white mean 69 with a max jump of 26 a frame (Standard 50 / 19), no sparkle.
+- **The HP bar is part of the silhouette.** From behind, the unit's own HP bar was the main occluder: the hold's tip in the bar's
+  corner in rounds 9–10 and, in round 11, the flash core over his own bar. Set `barHeight` per character and measure it at the game
+  camera: at the profile's height (1.38 + 0.25 m) the crest cleared the bar by 2–4 px at rest and by −5 px in the attack; at
+  1.78 m, 11–12 px at rest, ~3 px at the attack's top and ~22 px from the front. The victory salute would need ~2.15 m, so the bar
+  hides in the victory (`barHideStates`). Judge the weapon's read WITH the bar on screen. OPEN: the flash core over the bar.

@@ -537,6 +537,122 @@ The request it came from: "this attack VFX has to be more fluid… the attack an
   map); gib caps fan-triangulated by the exporter (`triangulate_ngons`); a LOD1 shard 1.5 cm inside the floor (`hull_lods`);
   `vertex_group_limit_total` doing nothing on a hidden LOD1 (check `over_4` in the export report).
 
+## 2m. Lessons from the footman: the foot pin, a hit while walking, the flash and the toy shader (`characters/<id>/engine.json`)
+
+Everything here is opt-in PER CHARACTER in `characters/<id>/engine.json`, read by `CFImporter.EngineDef`. `export.py` and
+`to_unity.py` never write it, so a re-export keeps it, and the defaults leave every other unit as it was. Code: `CFCharacter.cs`,
+`CFBattle.cs`, `CFUnit.cs`, `CFMelee.cs`.
+
+- **A hit on a WALKING unit = an upper-body layer** (`walkHitLayer`, `upperRoot` "Spine"). The full hit carried the unit 18.8 cm
+  TOWARD the attacker, with 7 frames of latency. The layer's first version came in at weight 0.74, froze through the hit-stop and
+  swapped the sword arm's carry for the guard: the blade jumped 43 → 93° in one frame. Rules:
+  - keep the weapon arm out of the layer (`upperExclude` ["RightShoulder"]); `gripLock` holds the blade on the fist;
+  - ramp on the ANIMATOR'S CLOCK (`upperHitAnimClock`: 0.26 / 0.74 / 1.0, later `upperHitIn` 0.067 = 0.5 / 1.0), holding 0.5 from
+    the hit-stop's 2nd frame;
+  - `gaitHitch` 0.4 over 0.3 s (the stride stumbles) and `deathUpperHit` (a death asked while walking plays the upper hit at once);
+  - it applies to the run too.
+
+  Blade 42 → 45 → 48 → 50°, ≤ 3° a frame. GAMEPLAY CHANGE: a walking unit is no longer halted by a hit.
+- **Only a foot that was already down carries the root.** The run yanked 3 cm once a cycle, the start slid, and the squad's starts
+  ran at 1.07–1.35 m/s. `walkPinSettled` (a boot carries only if it was down on the previous frame too); `WalkPinStep` picks the
+  LOWER of two settled boots; `startCap` 1.2 with a ramp; `transitions.rampStart`. Idle → walk table 1.50 → 0.44 cm; the copies'
+  start slide 22.6 → 0 mm; entry 1.24 → 0.63 m/s.
+- **Reactions**: attack → hit carried 23–27 mm a frame, run → death ran at 2.1 m/s, the toes went under the floor, an open ribbon
+  hung off the blade and the deploy drop ended early. Fixes:
+  - `carryCap` 1.0 × the gait's speed;
+  - `floorClamp` + `floorClampAlways` (two-bone leg IK): toes ≥ 34 mm on every frame;
+  - `pinFromAttack`: in the blend out of an attack, hold only a boot that is DOWN;
+  - `trailCutOnLeave`: an interrupted swing cuts its ribbon;
+  - `deployDropOnClip`: the drop ends ON the clip's `land` event (the contract for the game: start the deploy clip on the drop's
+    first frame).
+
+  `reactBlend` 0.22 s only for a hit / death out of a STOP clip. Out of the gait and out of an attack it was REVERTED (walk →
+  death 2.4 → 4.1 cm).
+- **A float hair let a planted boot go.** The let-go test `off.magnitude > holdMax` ran right after `ClampMagnitude`, which can
+  leave the magnitude a hair ABOVE `holdMax`: the boot let go WHILE it was down, and the 2-frame air decay dragged it ~12 cm (walk
+  → hit 16.0 / walk → death 21.2 cm in round 10b). Fix: `> holdMax + 1e-4`, `landPin` + `landPinAir`, and never let a boot go while
+  it is down. Table 21.6 → 3.4 cm, 0 releases while down. How to find such a bug: A/B transition tables in EDIT mode (~1 min each)
+  and a static counter on the suspect branch (how many times it ran).
+- **`carryEase` was tried twice, and it was worse both times** (round 7: worse at every `holdMax`; round 10: the settle crept the
+  unpinned boot 5 mm a frame for 9 frames). It stays OFF. OPEN: the momentum into a death (proposals: an eased root carry over
+  3–4 frames, release the pin one row before touchdown, or a `run_death` clip).
+- **A pose-dependent test reads the pose being WRITTEN.** The attack's hop turn finished on the ground and dragged the back boot
+  ~205 mm. "Air only" still landed 19–21° on touchdown, because `FeetDown` read the previous frame's pose in `Update`. Apply the
+  turn in `LateUpdate`, on the written pose, only while both feet are up: `stance_clip` 2 → 0 of 124 stances; landing ≤ 6.2 mm over
+  32 touchdowns.
+- **A flash or a dark disc near the ground = `Sprites/Default`** (this is what was MEASURED, not a law of the shader). With the
+  legacy `Legacy Shaders/Particles/Alpha Blended`, a near-black flash / disc quad near the ground over grass darkened 0 px at queues
+  2450 / 3000 / 3500; with `Sprites/Default` (a true alpha blend, always in a build: Always Included, fileID 10753), 10,231 px (by
+  56 luma). The same legacy shader still draws the smoke of §2d at the map's colour, and `CFSpellShow.cs` notes that it faded a
+  quad 1 cm over the ground almost to nothing (71 px of 13,600: the soft-particle fade). That is why the orange never showed in
+  the flash and the deploy's dark disc never read. Rule: a DARK or SATURATED effect layer near the ground goes on
+  `Sprites/Default` (`CFUnit.FxAlpha()`: burst, core, embers, dark disc), measured with a render before / after. Orange on frames
+  c..+8: 92/47/97/136/60/34/−3/−9/27 → 136/228/277/300/348/438/343/193/154; the disc up to 9,670 px darker.
+- **The flash covered the striker's own blade** (the pull toward the camera was written for the torso's old placement). OPEN: put
+  the flash at the BITE (the first point of the hilt → tip segment inside the target's radius) with a pull ≤ 0.1 m, or draw the
+  blade over the flash, or petals ≤ 1.4×. Gate: the striker's blade ≥ 15 px from contact to +3 (round 11, 1st strike f14 / f15:
+  9 / 9 → 1 / 7 px).
+- **The flash's colour and timing never converged while tuning one metric at a time** (OPEN). Targets together: the gold peak at
+  +3..+4 and ≤ 60 % by +8; ~1/3 of the petals orange from frame 0; contact orange ≥ 50 % of the reference's (round 10k hot 96 %,
+  round 11e 75 %, orange ~1/4 of the reference). Measure the flash curve as in skill `character-review` §6.
+- **Toy shader** (`CharacterFactory/Toy`, `CFToy.shader`; the look is skill `character-design` §5f). An 8-bit matcap clips its key
+  at 1, so there were no hot streaks: `_Hot` = smoothstep(0.9, 1.0) of the matcap's luma × 1.5 lifts the clipped plateau. It stayed
+  bright with every light off because the painted value went in as EMISSION: emission × saturate((main light + ambient) /
+  `_LightRef` 1.44). Lights at 0: p95 198 → 53; under the normal light, mean 118 → 120.
+
+## 2n. Taking the character into a game that already exists: swapping the model of a card (the footman ×3, 2026-11-25)
+
+The pipeline ends in the factory's Unity project. The game is another project, with its own data and tests, and other sessions
+change it at the same time. These rules hold for any card.
+
+- **Is the card in today's game?** A card can keep its asset and still be OUT of the catalog (retired): the asset
+  `Cards/<id>.asset` existed, but the card was not in the data catalog, and `GetCard` returned null. I offered it without
+  checking and had to ask again. Check catalog membership before you offer a card.
+- **Swap in place**: same paths, same GUIDs (`.meta`), same state names. A controller that another asset references (the hit
+  layer `_hit`) keeps the game's GUID. The game's own import builds the prefab.
+- **The OLD model's rows couple by card id, not by file.** Search the whole game for the card id (`grep -rn <id>`) and decide
+  row by row:
+  - **remove** what was measured on the old bones: head top, chip lift, stride-warp block, the chibi rig asset;
+  - **keep** what is a design decision: another lane's proportion numbers, a paint row keyed by the old albedo's name (it does
+    not reach the new model);
+  - **measure again** the size.
+
+  My overlap check compared file paths and missed the other lane, which had rows for the same card.
+- **Edit the field, never rebuild the row.** My size edit rebuilt the whole row of the size table. After another lane landed
+  new fields on the same row (`shapeSize`, `shapeWidth`, `shapeHead`, `shapeHands`, `shapeFeet`, `shapeBones`), the rebuilt row
+  erased them silently, and the lane check said OK: it compares the patch with its own stage, not with the intent. Rule: after
+  the prep, `diff` each touched row against the game and require that only the intended fields change (here, `trim` and one
+  sentence in the note).
+- **Card timing = the clip's contact**: `impactDelayS` 0.467 → 0.400 (the footman's strike). The game has a test that compares
+  the json with the clip, with a 1-frame tolerance.
+- **A change in unit count (1 → 3) goes through the game's balance simulator.** The exact split (hp/3 and damage/3: 223/19)
+  fell to 45.6 % random and 38.3 % mirror, out of the 42–58 % band. The variants 223/29 (49.2 / 48.6), 223/38 (53.3 / 55.0) and
+  223/57 (59.0 / 66.9) went to the user in a table, with today's card (49.2 / 52.3). The user picked 29, and the final card
+  measured 50.1 / 49.2.
+- **A test written for one unit breaks with the squad**: with 3, `SpawnFreeUnits(...)[0]` spawns 0.9 m ahead of the point,
+  through the game's formation offsets, and each unit has its own taunt. Do not loosen the tolerance: compute the positions with
+  the same formation function, put the probe enemies off the outer units, and test "any unit of the squad". The flyer 0.8 m from
+  the front unit became its target; at 1.7 m (its distance from the single unit), the test passed.
+- **Size**: measure px per unit of scale at the game camera, with a control character that must match within ±1.5 % (here
+  0.73 %). The factory size was kept (multiplier 1.000): 57.3 against 75.4 px for the old model, 24 % smaller. Tell the user.
+- **Validate = with and without the change on the same clone.** The game already had dozens of red tests. Run the classes with
+  the change, then the red ones again without it, and compare the NAMES of the red tests and their messages. Only what moves is
+  yours. In the final validation the change added no red test; four messages moved, and each had an explanation.
+- **Nobody validates in the middle of another landing**: while the main project was taking another lane, the compile showed 11
+  errors that were not mine. Stop, give the clone back and wait for the end. After another landing, redo the prep AND the FULL
+  validation: the lane that landed now acted on the card (body 1.24×, narrower, bigger head, hands and feet).
+- **A file that only the landing writes** (the studio's source json) leaves its test red on the clone. Explain it in the report,
+  and check it after the landing: the timing test passed in the game.
+- **Importer side files** that change only in their provenance line (path + time) or in a GUID from the clone's import order
+  are not part of the change: they do not go into the stage.
+- **A global look layer of the game** (ink line, paint) that only the game's shaders include: a factory shader copied byte for
+  byte does not get it. Declare it as an open item, and do not edit the factory shader inside the game.
+- **Card art**: generate it from a render of OUR character (`codex exec -i <render> "<the studio's prompt>"`), then apply the
+  studio's recipes (1536×2048 crop, 1024 hand crop, background cut). Never use the reference. A new cut-out picture needs its row
+  in the opaque-rect table.
+- **Gameplay belongs to the user**: unit count, hp, damage and who gets the ability were questions with the simulator's numbers.
+  What changes in the game goes into a before/after table in the handover.
+
 ## 3. What the engine doesn't fix
 
 A trigger on the wrong foot still drags 23–30 cm without a transition clip: that is a declared limit, not an importer

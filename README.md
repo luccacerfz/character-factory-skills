@@ -93,6 +93,17 @@ Or copy `plugins/character-factory/skills/*` into your project's `.claude/skills
   jumps to the second ally; frame counts read off a reference-video sheet, additive light that vanishes on a bright
   floor, an offset that accumulates on bones no clip moves, and a heal rule that is data (one cast, two allies, then
   the attack). See `character-engine` §2k, `character-show` §9e.
+- **A footman judged against a game reference video, and a 3-unit squad:** the video is a ruler, never a generator's
+  input; a matched camera (pitch from the ellipse of round bases, FOV calibrated on body px) and side-by-side strips per
+  beat; a stop rule of "every beat at the reference's level AND the score"; aim keys fitted to world headings so a
+  wind-up does not lie along the view ray; every exit simulated before export; stops generated from the gait's phases;
+  squad slots on the reach ring, turn rates capped by the root speed they cause, and a gate window that is one stride of
+  YOUR unit, not the reference's. See `character-clips` §7e, `character-review` §6, `character-show` §12,
+  `character-engine` §2m.
+- **Taking a character into a game that already exists:** check the card is in today's catalog, swap in place (paths,
+  GUIDs, state names), find every row coupled to the card id, edit fields instead of rebuilding rows, run a unit-count
+  change through the game's balance simulator and give the variants to the user, fix tests written for one unit instead
+  of loosening them, and validate with and without the change on the same clone. See `character-engine` §2n.
 - **The paint pass as code:** the three scripts behind `character-design` §3c (bake the sculpt's occlusion / curvature
   onto the game UV, paint the light into the albedo, A/B it under a fixed rig) ship in
   `plugins/character-factory/skills/character-design/scripts/`.

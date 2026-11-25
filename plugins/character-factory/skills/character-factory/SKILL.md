@@ -19,6 +19,7 @@ viewport.
   `characters/ocaso/` + `characters/ossinho/` (cloaked necromancer who is NOT a humanoid + the skeleton he summons:
   planted staff, unit that rises from the ground, spell with a projectile) and `characters/toco/` (training dummy: a prop
   that sways, dies by toppling over and respawns — not a character, no Rigify) and `characters/uivo/` (the first QUADRUPED: wolf, trimmed Rigify wolf rig, canter and dash timed to the user's video, gallop, pounce with a shake, sitting howl; `quad_build.sh`) and `characters/centelha/` (a short mage with a ONE-handed staff: living eyes on a single mesh, an AREA spell that falls from the sky and pins a pack from below, glass crystals, a Unity scene with two casts and edge cases; 15 rounds in a `/loop` until the user approved — `loop.json`; the original request is in `loop.json → user_request`, and this repo's `examples/centelha/PROMPT.md`). Also the bomber (a runt CONSUMED by its own attack: a pendulum bomb-pot on the back, a `strap.py` harness, a dressed loincloth and goggles, an attack that comes out of the run with a skid, a dive on a solved parabola, a death rocking on a barrel, an explosion with pieces and smoke that became an engine contract — `CFMelee.hostConsumed`, `skid_until`, the `<NAME>_Siege` scene; lessons in `docs/TECHNIQUES.md`, the bomber's rounds 2–4).
+  And the footman (a sword-and-shield unit for a 3-unit card, later swapped into an existing game: a `/loop` until score ≥ 9 AND the level of a game reference video, 11 rounds to 8.975; the `toy` look, a low blade carry, stops generated from the gait's phases, the `crowdHold` squad, opt-ins in `engine.json`; lessons in clips §7e, rig §4m, design §5f, engine §2m–§2n, review §6, show §12).
 
 ## The order, and the exit gate of each stage
 
@@ -33,7 +34,7 @@ problem that stage 1 or 3 showed in seconds.
 | 4 | Rig (Rigify), weights, props, pose test | `character-rig` | `pose_test.py` + clean shoulder/wrist/hip close-ups; `fist_fit` read; with separate fingers, `hand_test.py` inspected up close |
 | 5 | Base pose + attack | `character-clips` | attack closes without `twist_jumps`; `contact_probe` without penetration |
 | 6 | Idle, walk, hit, death on top of the base pose | `character-clips` | five clips start in the same pose (≤ 1 mm); `./contacts.sh`: contact AND ground clean in all five |
-| 7 | Evidence package + critics | `character-review` | weighted score and list of fixes; or the user's "it's good" |
+| 7 | Evidence package + critics | `character-review` | weighted score and list of fixes; or the user's "it's good"; with a reference video, also every beat at its level on side-by-side strips (`character-review` §6) |
 | 8 | Export + Unity | `character-engine` | FBX round trip ≤ 0.05 cm; import `ok=True problems=[]`; transitions measured |
 | 9 | (if any) characters together: summoning, target, round | `character-show` | show playing in the viewport; planted foot ≤ 0.1 cm/frame on a curve; target ≤ 5 mm on the ground; the same routine measured in Unity (`CFRoundProbe`) |
 | 10 | Lab in Unity: the unit at game size and in the game camera, against the others | `character-show` §9d | `CFDuelLab` routine run: hit-stop frame = contact, clean 3-state death, on-screen height + 1:1 silhouette, Portrait; blends saved in `<NAME>.blend_tune.json` if they changed |
@@ -86,6 +87,15 @@ at 1.30 s, 23 frames from apex to contact; FERRUGEM carries 103 effect bones).
 - **zsh**: a glob with no match aborts the whole command (`rm -f a/*.x b/*.y` may run nothing at all).
 - **Critic agents are read-only** (they do not run Blender or pipeline scripts): the session is being recorded and a
   second process touching the scene ruins the take.
+- **An edit that erases itself** (the footman, rounds 9 / 11c): a `//` comment at the end of a C# line swallowed the two
+  `startColor` lines after it (the flash star drew white, the deploy ring lost its cream), and `sed X src > out` with `out == src`
+  emptied the squad recorder. Grep each edit for code after a `//` on the same line; never redirect output onto the input file;
+  check a generated recorder's size before running it.
+- **Takes, disk and the lab** (the footman, round 8: the disk filled up mid-take, ~2 GB free): keep takes small, encode mp4, keep
+  csv and logs, ask before deleting. The recorder un-holds the battle (a squad take only idled because the previous deploy take
+  had left the battle on hold). A clip that did not change goes in as a hard link, marked `_unchanged` in `evidence.json`; errata
+  go AFTER the verdicts instead of rewriting the README. In the lab, call `lab.SetOn(true)` first, and Revive spawns NEW units;
+  `cf/unity.py` blocks `File.Delete` and `EditorApplication.Exit*`.
 
 ## Switching characters in the live session (what has already gone wrong)
 
@@ -109,6 +119,16 @@ at 1.30 s, 23 frames from apex to contact; FERRUGEM carries 103 effect bones).
   → 3 critics → weighted score → `ScheduleWakeup`. A new user request in the middle (crystals "cleaner", "more
   translucent") becomes a round of its own, recorded and shown to the next critics. Stop when the user approves, even
   below the score.
+- **A reference video mid-loop = the bar goes up** (the footman: the video came at round 7 and the score fell 8.74 → 8.525; then
+  8.66 → 8.76 → 8.85 → 8.975). The video is only watched and measured (skill `character-review` §6): it never goes into a
+  generator, and what you copy from it is timing and principles, not moves. Stop rule with a reference: EVERY beat (march, attack
+  + impact, hit, deploy, death, squad) at its level on side-by-side strips AND the weighted score ≥ the target (0.4 principles +
+  0.35 mechanics + 0.25 tech).
+- **An engine fix that changes behaviour = a per-character opt-in** in `characters/<id>/engine.json` (the defaults leave every
+  other unit unchanged), and every round's README carries a GAMEPLAY CHANGES block. On the footman: a walking unit is no longer
+  halted by a hit; `hitReady` 0.8 → 0.83; `walkTurnCap` 80°/s; `hopTurnDeg` 45; strikes spread 0.15 s + 0–0.16 s of jitter; slots
+  ±50°; `busy_lead` up to +0.2 s. The march's tempo and the squad's size belong to the USER, never to the loop (the user chose the
+  16-frame cycle at ~0.63 m/s and kept 3 copies).
 - **Every iteration ends in Unity** (the user's request, 2026-11-18): export → import → `MeasureTransitions` → simulation scene
   (`<NAME>_Siege` / `_Training` / `_Squad`) recorded by `CFSceneRec` into `review/unity_sim/`; the round's pack cites that recording.
 - **A user request mid-round that touches the RIG** (e.g. "the tongue has to move"): batch it with the other pending rig changes into

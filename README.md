@@ -2,7 +2,8 @@
 
 Seven Claude Code skills that run a game-character pipeline end to end: an artist describes a character, and
 Claude takes it from a one-page brief to a rigged, animated, measured prefab inside Unity. The look is a chunky
-collectible miniature: about three heads tall, oversized hands and props, hand-painted, readable at 64 px on a phone. All the work happens live in Blender, through MCP, so
+collectible miniature: about three heads tall, oversized hands and props, hand-painted, readable at 64 px on a
+phone. All the work happens live in Blender, through MCP, so
 every stage can be watched and filmed.
 
 Seven characters went through the pipeline with these skills:
@@ -157,8 +158,8 @@ MIT.
 ## Português
 
 Sete skills do Claude Code que levam um personagem de jogo do brief de uma página até o prefab animado e medido
-dentro da Unity. O estilo é o de uma miniatura atarracada de colecionador: umas três cabeças de altura, mãos e acessórios grandes, pintura à mão, legível a 64 px no celular. Tudo acontece ao
-vivo no Blender, via MCP.
+dentro da Unity. O estilo é o de uma miniatura atarracada de colecionador: umas três cabeças de altura, mãos e acessórios grandes,
+pintura à mão, legível a 64 px no celular. Tudo acontece ao vivo no Blender, via MCP.
 
 - **Instalação:** use os comandos da seção *Install* acima.
 - **O que você precisa saber:**

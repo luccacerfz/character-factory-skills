@@ -95,7 +95,8 @@ chain in the rig. Everything else is rigid. A part that does not swing ≥ 2 px 
 
 Copy the structure of `characters/granizo/brief.md`: Pitch · **Essence (1–2 traits + the trait × clip table, §0b)** ·
 Look (style lock) · **Readability (shape by role, prop that leaves the silhouette, top seen from above, §0a)** · Separate
-objects · Generation rules · Personality → animation notes · **Close-up (expression per moment, §0d)** · Clips. The house style: stocky collectible miniature, hand-painted PBR, thick shapes, silhouette readable at 64 px, nothing thin or loose.
+objects · Generation rules · Personality → animation notes · **Close-up (expression per moment, §0d)** · Clips. The house style: stocky collectible miniature,
+hand-painted PBR, thick shapes, silhouette readable at 64 px, nothing thin or loose.
 
 ## 2. Drawing rules (each one has a number behind it)
 
